@@ -1,0 +1,38 @@
+rules_version = '2';
+// Partners' Calendar — paste this into Firebase console → Firestore Database → Rules → Publish.
+// Only the two partners who claimed the calendar can read or change data.
+// Each partner's personal events/tasks: both can read, only the owner can change.
+// Each partner's wallet (data/users/...): only that person can read or change it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function cfgPath() { return /databases/$(database)/documents/config/partners; }
+    function slotUid(d, s) { return d.get(s, {}).get('uid', ''); }
+    function isPartner() {
+      return signedIn() && exists(cfgPath()) &&
+        (slotUid(get(cfgPath()).data, 'p1') == request.auth.uid ||
+         slotUid(get(cfgPath()).data, 'p2') == request.auth.uid);
+    }
+    function claimsSelf(d) { return slotUid(d, 'p1') == request.auth.uid || slotUid(d, 'p2') == request.auth.uid; }
+    function keepsSlot(before, after, s) { return !(s in before) || ((s in after) && after[s] == before[s]); }
+
+    match /config/partners {
+      allow read: if signedIn();
+      allow create: if signedIn() && claimsSelf(request.resource.data);
+      allow update: if isPartner() ||
+        (signedIn() && claimsSelf(request.resource.data) &&
+         keepsSlot(resource.data, request.resource.data, 'p1') &&
+         keepsSlot(resource.data, request.resource.data, 'p2'));
+    }
+    match /shared/{id}       { allow read, write: if isPartner(); }
+    match /sharedTasks/{id}  { allow read, write: if isPartner(); }
+    match /biz/{rest=**}     { allow read, write: if isPartner(); }
+    match /personal/{uid}/{rest=**} {
+      allow read: if isPartner();
+      allow write: if isPartner() && request.auth.uid == uid;
+    }
+    match /data/users/{uid}/{rest=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
