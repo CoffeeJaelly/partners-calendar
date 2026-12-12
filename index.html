@@ -6,8 +6,8 @@
 <title>Partners' Calendar</title>
 <meta name="theme-color" content="#05070d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1271,7 +1271,7 @@ function showNotifBtn(){
   b.onclick=()=>Notification.requestPermission().then(showNotifBtn,()=>{});
 }
 function pwaNotify(msg){
-  if(!S.notif)return;const opt={body:msg.slice(0,300),icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:msg.slice(0,60)};
+  if(!S.notif)return;const opt={body:msg.slice(0,300),icon:'icon-192.png',badge:'icon-192.png',tag:msg.slice(0,60)};
   if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification("Partners' Calendar",opt)).catch(()=>{});
   else try{new Notification("Partners' Calendar",opt)}catch(e){}
 }

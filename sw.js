@@ -1,9 +1,9 @@
 /* Partners' Calendar — service worker: keeps the app on this device so it opens offline.
    When you change any app file, bump VERSION so phones and computers pick up the update. */
-const VERSION = 'pc-v2';
+const VERSION = 'pc-v3';
 const FB_V = '10.12.2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './firebase-config.js',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
+  './icon-192.png', './icon-512.png', './maskable-512.png'];
 const LIBS = ['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js']
   .map(f => `https://www.gstatic.com/firebasejs/${FB_V}/${f}`);
 const RUNTIME_HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
