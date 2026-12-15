@@ -188,6 +188,7 @@ textarea.in{padding:12px 14px;min-height:80px;resize:vertical}
 .col{position:relative;border-inline-start:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 52px)}
 .col.today{background-color:rgb(37 99 235 / .06)}
 .ev{position:absolute;border-radius:9px;padding:3px 6px;font-size:12px;line-height:1.3;overflow:hidden;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--ink);text-align:start}
+.ev.rt{border-style:dashed;background:color-mix(in srgb,var(--c) 9%,var(--card))}
 .ev b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev small{color:var(--mute);white-space:nowrap}
 .ev .own{display:block;color:var(--c);font-weight:700;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -214,6 +215,7 @@ textarea.in{padding:12px 14px;min-height:80px;resize:vertical}
   <div class="seg2 fseg" aria-label="Whose schedule"><button data-f="mine">My schedule</button><button data-f="partner">Partner's</button><button data-f="combined">Combined</button></div>
   <div class="card bar2" role="toolbar" aria-label="Calendar controls">
     <label class="check sharedWrap"><input type="checkbox" class="incShared" checked> Show shared</label>
+    <label class="check"><input type="checkbox" id="showRt" checked> Weekly schedule</label>
     <div class="seg" id="viewSeg"><button data-v="day">Day</button><button data-v="week">Week</button><button data-v="month">Month</button></div>
     <div class="nav"><button class="btn ib" id="prev" aria-label="Previous">‹</button><button class="btn" id="today">Today</button><button class="btn ib" id="next" aria-label="Next">›</button><span id="rangeLabel"></span></div>
     <span class="spacer"></span>
@@ -385,14 +387,16 @@ textarea.in{padding:12px 14px;min-height:80px;resize:vertical}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .days button{min-height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);font-weight:700;font-size:12px;letter-spacing:.04em;color:var(--mute);padding:0}
 .days button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
-.rb{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:14px;padding:10px 12px;background:#101830;margin-bottom:8px}
+.rb{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:14px;padding:10px 12px;background:#101830;margin-bottom:8px}
 .rb .t{color:var(--blue2);font-weight:700;font-size:13px;white-space:nowrap}
 .rb b{font-weight:700}
 .rb small{display:block;color:var(--dim);font-size:12px}
-.rb.edit{grid-template-columns:120px minmax(0,1fr) auto}
+.rb.edit{grid-template-columns:110px 110px minmax(0,1fr) auto}
 .rb.edit .in{min-height:40px}
-.rform{grid-template-columns:130px minmax(0,1fr) auto}
-@media(max-width:480px){.rform,.rb.edit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rform .btn,.rb.edit .ia{grid-column:1/-1}}
+.rform{grid-template-columns:120px 120px minmax(0,1fr) auto;align-items:end}
+.tl2{display:grid;gap:2px;font-size:11px;color:var(--mute);font-weight:600}
+@media(max-width:520px){.rform,.rb.edit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rform>input[name=title],.rb.edit #ebN{grid-column:1/-1}.rform .btn,.rb.edit .ia{grid-column:1/-1}}
+.rb .t small{display:block;color:var(--dim);font-weight:500}
 .kv{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--mute)}
 .kv span{display:flex;gap:8px;align-items:center}
 </style>
@@ -400,10 +404,10 @@ textarea.in{padding:12px 14px;min-height:80px;resize:vertical}
   <div class="card"><div class="lbl">Your profile</div>
     <form class="form tform" id="nameForm"><input class="in" name="n" maxlength="40" placeholder="Your name" aria-label="Your display name"><button class="btn blue">Save</button></form>
     <div class="kv" id="partnerStatus" style="margin-top:14px"></div></div>
-  <div class="card"><div class="lbl">Schedule editor · weekly routine</div><p class="muted">Your daily time blocks (wake up, work, gym, sleep…). They drive the Home screen's Now card and Today list. Each block runs until the next one starts. Sorted automatically by time.</p>
+  <div class="card"><div class="lbl">Schedule editor · weekly routine</div><p class="muted">Your default schedule for each day of the week — classes, work, gym, sleep. Pick a day, then add blocks with a start and end time. They repeat every week, show in Schedule and Calendar (dashed), drive Home's Now card and Today list, and your partner can see them. An end time earlier than the start (e.g. Sleep 10:00 PM – 6:00 AM) runs past midnight.</p>
     <div class="days" id="rDays"></div>
     <div id="rList"></div>
-    <form class="form rform" id="rForm"><input class="in" type="time" name="start" value="09:00" aria-label="Start time"><input class="in" name="title" maxlength="60" placeholder="Block name, e.g. Gym" aria-label="Block name"><button class="btn blue">+ Add</button></form>
+    <form class="form rform" id="rForm"><label class="tl2">Start<input class="in" type="time" name="start" value="09:00" aria-label="Start time"></label><label class="tl2">End<input class="in" type="time" name="end" value="10:00" aria-label="End time"></label><input class="in" name="title" maxlength="60" placeholder="Name, e.g. HIS101 or Gym" aria-label="Block name"><button class="btn blue">+ Add</button></form>
     <div class="acts"><button class="btn sm" id="copyWk">Copy this day to Mon–Fri</button><button class="btn sm" id="copyAll">Copy this day to every day</button></div></div>
   <div class="card"><div class="lbl">Daily water goal</div><p class="muted">How many glasses a day. Reaching it is one of the three parts of a perfect day.</p>
     <form class="form tform" id="wgForm"><input class="in" name="g" type="number" min="1" max="30" inputmode="numeric" aria-label="Glasses per day"><button class="btn blue">Save</button></form></div>
@@ -486,9 +490,9 @@ const PRI={high:0,med:1,low:2},PRIL={high:'High',med:'Medium',low:'Low'},REPL={n
 const S={mode:'connecting',db:null,uid:null,cfg:{},cur$:'₱',me:null,
   ev:{p1:new Map,p2:new Map,shared:new Map},tk:{p1:new Map,p2:new Map,shared:new Map},
   routine:{blocks:[],done:{},water:{},waterGoal:10,perfect:{}},wal:{mine:{onHand:0,log:new Map,items:new Map,giving:{offerings:null,paid:{}},ious:new Map},biz:{onHand:0,log:new Map,items:new Map}},
-  tab:'home',view:'week',filter:'combined',incShared:true,cur:new Date(),q:'',lastSync:null,subs:{},mySubs:[],myDel:new Set,
+  tab:'home',view:'week',filter:'combined',incShared:true,showRt:true,rt:{},cur:new Date(),q:'',lastSync:null,subs:{},mySubs:[],myDel:new Set,
   calMode:'month',calCur:new Date(),calSel:today(),wsc:'mine',logF:'all',logN:30,rDay:new Date().getDay(),editBlock:null,rq:Promise.resolve()};
-try{S.view=localStorage.getItem('pc.view')||S.view;S.filter=localStorage.getItem('pc.filter')||S.filter;S.wsc=localStorage.getItem('pc.wsc')||S.wsc;S.calMode=localStorage.getItem('pc.cm')||S.calMode}catch(e){}
+try{S.view=localStorage.getItem('pc.view')||S.view;S.filter=localStorage.getItem('pc.filter')||S.filter;S.wsc=localStorage.getItem('pc.wsc')||S.wsc;S.calMode=localStorage.getItem('pc.cm')||S.calMode;S.showRt=localStorage.getItem('pc.rt')!=='0'}catch(e){}
 
 const pname=s=>s==='shared'?'Shared business':(S.cfg[s]&&S.cfg[s].name)||(s==='p1'?'Partner 1':'Partner 2');
 const other=()=>S.me==='p2'?'p1':'p2';
@@ -524,7 +528,7 @@ function cleanLog(d,id){if(!d)return null;const a=Number(d.amt);const l={id,what
 function cleanItem(d,id){if(!d)return null;const p=Number(d.price);const i={id,list:d.list==='wish'?'wish':'need',name:str(d.name,80)||'(item)',price:isFinite(p)&&p>=0?p:0,by:str(d.by,200),at:Number(d.at)||0};return i}
 function cleanRoutine(d){
   const out={blocks:[],done:{},water:{},waterGoal:10,perfect:{}};if(!d)return out;
-  if(Array.isArray(d.blocks))for(const b of d.blocks.slice(0,400))if(b&&isT(b.start)&&Number.isInteger(b.day)&&b.day>=0&&b.day<7)out.blocks.push({id:str(b.id,40)||rid(),day:b.day,start:b.start,title:str(b.title,60)||'Block'});
+  if(Array.isArray(d.blocks))for(const b of d.blocks.slice(0,400))if(b&&isT(b.start)&&Number.isInteger(b.day)&&b.day>=0&&b.day<7)out.blocks.push({id:str(b.id,40)||rid(),day:b.day,start:b.start,end:isT(b.end)?b.end:'',title:str(b.title,60)||'Block'});
   if(d.done&&typeof d.done==='object')for(const k of Object.keys(d.done).slice(-20))if(isD(k)&&Array.isArray(d.done[k]))out.done[k]=d.done[k].filter(x=>typeof x==='string').slice(0,200);
   if(d.water&&typeof d.water==='object')for(const k of Object.keys(d.water).sort().slice(-60)){const v=Number(d.water[k]);if(isD(k)&&isFinite(v))out.water[k]=Math.max(0,Math.min(30,Math.round(v)))}
   const g=Number(d.waterGoal);if(Number.isInteger(g)&&g>=1&&g<=30)out.waterGoal=g;
@@ -582,14 +586,29 @@ function tStatus(t){
 }
 const rankT=(a,b)=>{const da=dayDiff(a.due,today()),db=dayDiff(b.due,today());const oa=da<=0?0:1,ob=db<=0?0:1;return oa-ob||PRI[a.priority]-PRI[b.priority]||da-db};
 const dotTask=t=>{const s=tStatus(t);return s.c==='gray'?'red':s.c};
-function blocksFor(dow){return S.routine.blocks.filter(b=>b.day===dow).sort((a,b)=>toMin(a.start)-toMin(b.start))}
-function instances(d){
-  const bl=blocksFor(d.getDay());
-  return bl.map((b,i)=>{const s=at(d,toMin(b.start));let e;
-    if(i<bl.length-1)e=at(d,toMin(bl[i+1].start));
-    else{const nb=blocksFor((d.getDay()+1)%7);e=nb.length?at(addD(d,1),toMin(nb[0].start)):new Date(s.getTime()+36e5)}
-    if(e<=s)e=new Date(s.getTime()+36e5);
-    return{id:'r:'+b.id,kind:'routine',title:b.title,s,e,date:ymd(d)}});
+function blocksFor(dow,r=S.routine){return (r.blocks||[]).filter(b=>b.day===dow).sort((a,b)=>toMin(a.start)-toMin(b.start))}
+function blockEnd(b,d,r){
+  const sm=toMin(b.start);
+  if(b.end){const em=toMin(b.end);return em>sm?at(d,em):at(addD(d,1),em)}
+  const bl=blocksFor(b.day,r),i=bl.findIndex(x=>x.id===b.id);let e;
+  if(i>=0&&i<bl.length-1)e=at(d,toMin(bl[i+1].start));
+  else{const nb=blocksFor((b.day+1)%7,r);e=nb.length?at(addD(d,1),toMin(nb[0].start)):null}
+  const s=at(d,sm);return !e||e<=s?new Date(s.getTime()+36e5):e;
+}
+function instances(d,r=S.routine){
+  return blocksFor(d.getDay(),r).map(b=>({id:'r:'+b.id,kind:'routine',title:b.title,s:at(d,toMin(b.start)),e:blockEnd(b,d,r),date:ymd(d),blk:b}));
+}
+const routineOf=slot=>slot===S.me?S.routine:(S.rt[slot]||{blocks:[]});
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+function rtSegs(k,slots){
+  if(!S.showRt)return[];const d=pYmd(k),d0=at(d,0),d1=at(addD(d,1),0),q=S.q.trim().toLowerCase(),out=[];
+  for(const slot of slots){if(slot==='shared')continue;const r=routineOf(slot);
+    for(const i of[...instances(addD(d,-1),r),...instances(d,r)]){
+      const s=i.s<d0?d0:i.s,e=i.e>d1?d1:i.e;if(e<=s||s>=d1)continue;
+      if(q&&!i.title.toLowerCase().includes(q))continue;
+      out.push({id:'rt|'+slot+'|'+i.blk.id+'|'+k,rt:slot+'|'+i.blk.id,routine:true,owner:slot,title:i.title,date:k,start:hm(s),end:e>=d1?'23:59':hm(e),allDay:false,day:i.blk.day,from:i.s,to:i.e});
+    }}
+  return out;
 }
 function evInst(e){return{id:'e:'+e.owner+':'+e.id,kind:'event',ev:e,owner:e.owner,title:e.title,s:evDate(e),e:evDate(e,'end'),date:e.date,allDay:e.allDay}}
 function dayItems(d){
@@ -740,7 +759,8 @@ function renderHome(){
     pc.innerHTML=`<div class="av"></div><div><b></b><p></p></div>`;
     pc.querySelector('.av').textContent=(pname(o)[0]||'?').toUpperCase();
     pc.querySelector('b').textContent=`${pname(o)} today · ${evs.length} event${evs.length===1?'':'s'}`;
-    pc.querySelector('p').textContent=cur?`Busy now: ${cur.title} until ${fT(cur.end)}`:nx?`Free now · next: ${nx.title} at ${fT(nx.start)}`:'Free for the rest of the day';
+    const pr=routineOf(o),rn=[...instances(addD(n,-1),pr),...instances(n,pr)].find(i=>i.s<=n&&n<i.e);
+    pc.querySelector('p').textContent=cur?`Busy now: ${cur.title} until ${fT(cur.end)}`:rn?`Now: ${rn.title} until ${fD(rn.e)}${nx?` · next event: ${nx.title} at ${fT(nx.start)}`:''}`:nx?`Free now · next: ${nx.title} at ${fT(nx.start)}`:'Free for the rest of the day';
   }else pc.hidden=true;
   const n=new Date(),items=dayItems(n),done=S.routine.done[today()]||[],curId=S.nowCur&&S.nowCur.id;
   $('#todayLbl').textContent='Today · '+n.toLocaleDateString([],{weekday:'long'});
@@ -842,7 +862,9 @@ function renderCalendar(){
   g.innerHTML=h;
   const sd=pYmd(S.calSel),{tk,ev}=dayData(S.calSel);
   $('#selLbl').textContent=sd.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
-  $('#selList').innerHTML=(tk.length||ev.length)?`<div class="tks">${tk.sort(rankT).map(t=>taskRow(t)).join('')}</div>${tk.length&&ev.length?'<div style="height:10px"></div>':''}${ev.map(e=>`<button class="evr c-${e.owner}" data-id="${esc(e.id)}" data-o="${e.owner}"><span class="t">${e.allDay?'All day':esc(fT(e.start))}</span><span><b>${esc(e.title)}</b><br><small>${esc(pname(e.owner))}${e.allDay?'':' · until '+esc(fT(e.end))}</small></span></button>`).join('')}`:'<div class="empty">Nothing on this day.</div>';
+  const rts=rtSegs(S.calSel,slotsShown()).sort((a,b)=>a.from-b.from);
+  const rtHtml=rts.length?`<div class="lbl" style="margin:14px 0 8px">Weekly schedule</div>`+rts.map(r=>`<button class="evr c-${r.owner}" data-rt="${esc(r.rt)}" style="border-style:dashed"><span class="t">${esc(fD(r.from))}</span><span><b>${esc(r.title)}</b><br><small>${esc(pname(r.owner))} · until ${esc(fD(r.to))}</small></span></button>`).join(''):'';
+  $('#selList').innerHTML=((tk.length||ev.length)?`<div class="tks">${tk.sort(rankT).map(t=>taskRow(t)).join('')}</div>${tk.length&&ev.length?'<div style="height:10px"></div>':''}${ev.map(e=>`<button class="evr c-${e.owner}" data-id="${esc(e.id)}" data-o="${e.owner}"><span class="t">${e.allDay?'All day':esc(fT(e.start))}</span><span><b>${esc(e.title)}</b><br><small>${esc(pname(e.owner))}${e.allDay?'':' · until '+esc(fT(e.end))}</small></span></button>`).join('')}`:rts.length?'':'<div class="empty">Nothing on this day.</div>')+rtHtml;
   $('#selTask').disabled=$('#selEvent').disabled=!S.me;
   const wa=sowSun(S.calMode==='week'?c:sd),wb=addD(wa,6),ka=ymd(wa),kb=ymd(wb);
   $('#wkLbl').textContent=`Week of ${wa.toLocaleDateString([],{month:'short',day:'numeric'})} – ${wb.toLocaleDateString([],{month:'short',day:'numeric'})}`;
@@ -860,13 +882,14 @@ $('#selEvent').onclick=()=>openEdit(null,{date:S.calSel});
 /* ---------- SCHEDULE tab (grid views) ---------- */
 function renderSchedTop(){
   for(const b of $('#viewSeg').children)b.setAttribute('aria-pressed',b.dataset.v===S.view);
+  $('#showRt').checked=S.showRt;
   $('#newBtn').disabled=!S.me;
   const c=S.cur;let lbl;
   if(S.view==='day')lbl=c.toLocaleDateString([],{weekday:'short',month:'long',day:'numeric',year:'numeric'});
   else if(S.view==='week'){const a=sow(c),b=addD(a,6);lbl=a.toLocaleDateString([],{month:'short',day:'numeric'})+' – '+b.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})}
   else lbl=c.toLocaleDateString([],{month:'long',year:'numeric'});
   $('#rangeLabel').textContent=lbl;
-  $('#legend').innerHTML=['p1','p2','shared'].map(s=>`<span class="c-${s}"><span class="dot"></span>${esc(pname(s))}${s===S.me?' (you)':''}</span>`).join('')+'<span>Click an empty slot to add an event</span>';
+  $('#legend').innerHTML=['p1','p2','shared'].map(s=>`<span class="c-${s}"><span class="dot"></span>${esc(pname(s))}${s===S.me?' (you)':''}</span>`).join('')+'<span>Dashed blocks = weekly schedule</span><span>Click an empty slot to add an event</span>';
 }
 function layout(evs){
   evs=[...evs].sort((a,b)=>toMin(a.start)-toMin(b.start)||toMin(b.end)-toMin(a.end));
@@ -877,7 +900,7 @@ function layout(evs){
 }
 function evBlock(e,showOwner){
   const s=toMin(e.start),en=Math.max(toMin(e.end),s+20),w=100/e._n;
-  return `<button class="ev c-${e.owner}" data-id="${esc(e.id)}" data-o="${e.owner}" style="top:${s/60*HR}px;height:${(en-s)/60*HR-2}px;left:calc(${e._l*w}% + 2px);width:calc(${w}% - 4px)">
+  return `<button class="ev c-${e.owner}${e.routine?' rt':''}" ${e.routine?`data-rt="${esc(e.rt)}"`:`data-id="${esc(e.id)}" data-o="${e.owner}"`} style="top:${s/60*HR}px;height:${(en-s)/60*HR-2}px;left:calc(${e._l*w}% + 2px);width:calc(${w}% - 4px)">
    ${en-s<55?`<b>${showOwner?`<span style="color:var(--c)">${esc(pname(e.owner))} · </span>`:''}${esc(e.title)} <small>${esc(fT(e.start))}</small></b>`:`${showOwner?`<span class="own">${esc(pname(e.owner))}</span>`:''}<b>${esc(e.title)}</b><small>${esc(fT(e.start))} – ${esc(fT(e.end))}</small>`}</button>`;
 }
 function renderGrid(){
@@ -885,7 +908,7 @@ function renderGrid(){
   if(S.view==='week'){const a=sow(S.cur);for(let i=0;i<7;i++){const d=addD(a,i);cols.push({date:ymd(d),owners:null,head:`<div class="h${ymd(d)===td?' today':''}">${esc(d.toLocaleDateString([],{weekday:'short'}))}<b>${d.getDate()}</b></div>`})}}
   else{const d=ymd(S.cur);cols=slotsShown().map(o=>({date:d,owners:[o],head:`<div class="h c-${o}"><span class="ow"><span class="dot"></span>${esc(pname(o))}</span></div>`}))}
   const tpl=`52px repeat(${cols.length},minmax(0,1fr))`;
-  const colEv=c=>vis.filter(e=>e.date===c.date&&(!c.owners||c.owners.includes(e.owner)));
+  const colEv=c=>[...vis.filter(e=>e.date===c.date&&(!c.owners||c.owners.includes(e.owner))),...rtSegs(c.date,c.owners||slotsShown())];
   const showOwner=S.view==='week'&&(S.filter==='combined'||S.incShared);
   let hrs='';for(let h=1;h<24;h++)hrs+=`<span style="top:${h*HR}px">${esc(new Date(2000,0,1,h).toLocaleTimeString([],{hour:'numeric'}))}</span>`;
   const now=new Date(),nm=now.getHours()*60+now.getMinutes();
@@ -1012,7 +1035,7 @@ for(const f of $$('.iouForm'))f.onsubmit=async e=>{e.preventDefault();const n=f.
   try{await walRef('mine').collection('ious').doc().set({kind:f.dataset.kind,name:n,amt:r2(a),paid:false,paidAt:0,at:Date.now()});f.name.value='';f.price.value='';f.name.focus()}catch(er){fail(er)}};
 
 /* ---------- SETTINGS tab ---------- */
-const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYN_L=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function renderPrefs(){
   const nf=$('#nameForm');if(document.activeElement!==nf.n){nf.n.value=S.me?pname(S.me):''}nf.querySelector('button').disabled=!S.me;
   $('#partnerStatus').innerHTML=['p1','p2'].map(s=>`<span class="c-${s}"><span class="dot"></span>${s==='p1'?'Partner 1':'Partner 2'}: ${S.cfg[s]?esc(pname(s))+(s===S.me?' (you)':''):'not claimed yet'}</span>`).join('');
@@ -1020,8 +1043,10 @@ function renderPrefs(){
   const cf=$('#curForm');if(document.activeElement!==cf.c)cf.c.value=S.cur$;cf.querySelector('button').disabled=!S.me;
   $('#rDays').innerHTML=DAYN.map((d,i)=>`<button data-rd="${i}" aria-pressed="${i===S.rDay}">${d}</button>`).join('');
   const bl=blocksFor(S.rDay),inst=instances(addD(sowSun(new Date()),S.rDay));
-  $('#rList').innerHTML=bl.length?bl.map((b,i)=>S.editBlock===b.id?`<div class="rb edit"><input class="in" type="time" id="ebT" value="${esc(b.start)}" aria-label="Start time"><input class="in" id="ebN" maxlength="60" value="${esc(b.title)}" aria-label="Block name"><div class="ia"><button data-rsave="${esc(b.id)}" aria-label="Save">✓</button><button data-rcancel aria-label="Cancel">↺</button></div></div>`
-    :`<div class="rb"><span class="t">${esc(fT(b.start))}</span><div><b>${esc(b.title)}</b><small>${inst[i]?esc(fDur((inst[i].e-inst[i].s)/6e4)):''}</small></div><div class="ia"><button data-redit="${esc(b.id)}" aria-label="Edit">✎</button><button data-rdel="${esc(b.id)}" aria-label="Delete">✕</button></div></div>`).join(''):`<div class="empty">No blocks on ${DAYN[S.rDay]} yet.</div>`;
+  $('#rList').innerHTML=bl.length?bl.map((b,i)=>{const it=inst[i],endT=b.end||hm(it.e),over=toMin(endT)<=toMin(b.start);
+    return S.editBlock===b.id?`<div class="rb edit"><label class="tl2">Start<input class="in" type="time" id="ebT" value="${esc(b.start)}"></label><label class="tl2">End<input class="in" type="time" id="ebE" value="${esc(endT)}"></label><input class="in" id="ebN" maxlength="60" value="${esc(b.title)}" aria-label="Block name"><div class="ia"><button data-rsave="${esc(b.id)}" aria-label="Save">✓</button><button data-rcancel aria-label="Cancel">↺</button></div></div>`
+    :`<div class="rb"><span class="t">${esc(fT(b.start))}<small>to ${esc(fT(endT))}${over?' (next day)':''}</small></span><div><b>${esc(b.title)}</b><small>${esc(fDur((it.e-it.s)/6e4))}${b.end?'':' · no end time set — tap ✎ to add one'}</small></div><div class="ia"><button data-redit="${esc(b.id)}" aria-label="Edit">✎</button><button data-rdel="${esc(b.id)}" aria-label="Delete">✕</button></div></div>`}).join(''):`<div class="empty">No blocks on ${DAYN[S.rDay]} yet. Add your first one below.</div>`;
+  const rf=$('#rForm');if(!rf.dataset.rday||+rf.dataset.rday!==S.rDay){rf.dataset.rday=S.rDay;const last=bl[bl.length-1];if(last){const st=last.end||hm(inst[bl.length-1].e);rf.start.value=st;rf.end.value=plus1h(st)}}
   for(const b of $('#rForm').querySelectorAll('button'))b.disabled=!S.me;
 }
 const routineRef=()=>S.db.doc(`personal/${S.uid}/meta/routine`);
@@ -1031,11 +1056,19 @@ function saveRoutine(){
   const body={blocks:S.routine.blocks,done,water,waterGoal:S.routine.waterGoal||10,perfect:S.routine.perfect||{}};S.routine={...S.routine,done,water};render();
   S.rq=S.rq.then(()=>routineRef().set(body)).catch(fail);
 }
-$('#rForm').onsubmit=e=>{e.preventDefault();const f=e.target,t=f.title.value.trim();if(!t||!isT(f.start.value))return toast('Add a time and a name.');
-  if(blocksFor(S.rDay).some(b=>b.start===f.start.value))return toast('There is already a block at that time.');
-  S.routine.blocks=[...S.routine.blocks,{id:rid(),day:S.rDay,start:f.start.value,title:t.slice(0,60)}];f.title.value='';saveRoutine()};
+const plus1h=t=>{const m=(toMin(t)+60)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+$('#rForm').start.addEventListener('change',e=>{const f=$('#rForm');f.end.value=plus1h(f.start.value)});
+$('#rForm').onsubmit=e=>{e.preventDefault();const f=e.target,t=f.title.value.trim();
+  if(!S.me)return toast('Sign in and claim your calendar first.');
+  if(!t)return toast('Type a name for the block, e.g. HIS101.');
+  if(!isT(f.start.value)||!isT(f.end.value))return toast('Pick a start and an end time.');
+  if(f.start.value===f.end.value)return toast('The end time must be different from the start time.');
+  if(blocksFor(S.rDay).some(b=>b.start===f.start.value))return toast('There is already a block starting at that time.');
+  S.routine.blocks=[...S.routine.blocks,{id:rid(),day:S.rDay,start:f.start.value,end:f.end.value,title:t.slice(0,60)}];
+  toast(`Added ${t} — every ${DAYN_L[S.rDay]}, ${fT(f.start.value)} – ${fT(f.end.value)}`,'c-'+S.me);
+  f.title.value='';f.start.value=f.end.value;f.end.value=plus1h(f.end.value);saveRoutine()};
 function copyDay(targets,btn){if(!arm(btn,'Tap again — replaces those days'))return;const src=blocksFor(S.rDay);
-  S.routine.blocks=[...S.routine.blocks.filter(b=>b.day===S.rDay||!targets.includes(b.day)),...targets.filter(d=>d!==S.rDay).flatMap(d=>src.map(b=>({id:rid(),day:d,start:b.start,title:b.title})))];saveRoutine();toast('Routine copied')}
+  S.routine.blocks=[...S.routine.blocks.filter(b=>b.day===S.rDay||!targets.includes(b.day)),...targets.filter(d=>d!==S.rDay).flatMap(d=>src.map(b=>({id:rid(),day:d,start:b.start,end:b.end||'',title:b.title})))];saveRoutine();toast('Routine copied')}
 $('#copyWk').onclick=e=>copyDay([1,2,3,4,5],e.currentTarget);$('#copyAll').onclick=e=>copyDay([0,1,2,3,4,5,6],e.currentTarget);
 $('#nameForm').onsubmit=async e=>{e.preventDefault();if(!S.me)return;try{await claim(S.me,e.target.n.value);toast('Name saved');e.target.n.blur()}catch(er){fail(er)}};
 $('#wgForm').onsubmit=e=>{e.preventDefault();const g=Math.round(Number(e.target.g.value));if(!(g>=1&&g<=30))return toast('Pick between 1 and 30 glasses.');S.routine={...S.routine,waterGoal:g};saveRoutine();toast('Water goal saved');e.target.g.blur()};
@@ -1052,6 +1085,16 @@ function openView(e){
    <div class="macts"><button class="btn" data-close>Close</button>${canEdit(e)?'<button class="btn blue" data-edit>Edit</button>':''}</div></div>`;
   card.querySelector('h2').textContent=e.title;card.querySelector('p').textContent=e.desc||'No description.';
   card.querySelector('[data-edit]')?.addEventListener('click',()=>openEdit(e));
+  modal.classList.add('open');card.querySelector('button').focus();
+}
+function openRt(key){
+  const[slot,id]=key.split('|'),r=routineOf(slot),blk=(r.blocks||[]).find(x=>x.id===id);if(!blk)return;
+  const d=addD(sowSun(new Date()),blk.day),e=blockEnd(blk,d,r),mine=slot===S.me;
+  card.innerHTML=`<div class="detail c-${slot}"><h2 id="mTitle"></h2><div class="meta"><span><span class="dot"></span> ${esc(pname(slot))} · weekly schedule</span><span>Every ${DAYN_L[blk.day]}</span><span>${esc(fT(blk.start))} – ${esc(fD(e))} (${esc(fDur((e-at(d,toMin(blk.start)))/6e4))})</span></div>
+   <p class="muted" style="margin-top:12px">${mine?'Part of your default weekly schedule. Change it in Settings → Schedule editor.':`Part of ${esc(pname(slot))}'s weekly schedule — you can view it but not change it.`}</p>
+   <div class="macts"><button class="btn" data-close>Close</button>${mine?'<button class="btn blue" data-rtedit>Edit in schedule editor</button>':''}</div></div>`;
+  card.querySelector('h2').textContent=blk.title;
+  card.querySelector('[data-rtedit]')?.addEventListener('click',()=>{closeM();S.rDay=blk.day;S.editBlock=blk.id;location.hash='prefs';setTimeout(()=>{$('#rList')?.scrollIntoView({block:'center'});$('#ebN')?.focus()},150)});
   modal.classList.add('open');card.querySelector('button').focus();
 }
 function openEdit(e,preset={}){
@@ -1147,7 +1190,8 @@ function ensureSubs(){
     if(S.subs[s])S.subs[s].un.forEach(f=>f());S.subs[s]=null;S.ev[s]=new Map;S.tk[s]=new Map;
     if(uid)S.subs[s]={uid,un:[
       watch(S.db.collection(`personal/${uid}/events`),(d,id)=>cleanEv(d,id,s),m=>S.ev[s]=m,{k:'event',o:s}),
-      watch(S.db.collection(`personal/${uid}/tasks`),(d,id)=>cleanTask(d,id,s),m=>S.tk[s]=m,{k:'task',o:s})]};
+      watch(S.db.collection(`personal/${uid}/tasks`),(d,id)=>cleanTask(d,id,s),m=>S.tk[s]=m,{k:'task',o:s}),
+      S.db.doc(`personal/${uid}/meta/routine`).onSnapshot(sn=>{S.rt[s]=cleanRoutine(sn.exists?sn.data():null);render()},onErr)]};
   }
 }
 function walletSubs(sc,ref){
@@ -1371,6 +1415,7 @@ $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#today').oncli
 $('#viewSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;try{localStorage.setItem('pc.view',S.view)}catch(x){}render()};
 let qT;$('#q').oninput=e=>{clearTimeout(qT);qT=setTimeout(()=>{S.q=e.target.value;render()},150)};
 $('#newBtn').onclick=()=>openEdit(null);
+$('#showRt').onchange=e=>{S.showRt=e.target.checked;try{localStorage.setItem('pc.rt',S.showRt?'1':'0')}catch(x){}render()};
 document.addEventListener('change',e=>{if(e.target.classList.contains('incShared')){S.incShared=e.target.checked;render()}});
 document.addEventListener('click',async e=>{
   const T=e.target,c=s=>T.closest(s);let b;
@@ -1393,7 +1438,8 @@ document.addEventListener('click',async e=>{
   if(b=c('[data-rd]')){S.rDay=+b.dataset.rd;S.editBlock=null;return render()}
   if(b=c('[data-redit]')){S.editBlock=b.dataset.redit;renderPrefs();$('#ebN')?.focus();return}
   if(c('[data-rcancel]')){S.editBlock=null;return renderPrefs()}
-  if(b=c('[data-rsave]')){const t=$('#ebT').value,n=$('#ebN').value.trim();if(!isT(t)||!n)return toast('Add a time and a name.');S.routine.blocks=S.routine.blocks.map(x=>x.id===b.dataset.rsave?{...x,start:t,title:n.slice(0,60)}:x);S.editBlock=null;return saveRoutine()}
+  if(b=c('[data-rsave]')){const t=$('#ebT').value,en=$('#ebE').value,n=$('#ebN').value.trim();if(!isT(t)||!isT(en)||!n)return toast('Add a start, an end and a name.');if(t===en)return toast('The end time must be different from the start time.');S.routine.blocks=S.routine.blocks.map(x=>x.id===b.dataset.rsave?{...x,start:t,end:en,title:n.slice(0,60)}:x);S.editBlock=null;return saveRoutine()}
+  if(b=c('[data-rt]')){openRt(b.dataset.rt);return}
   if(b=c('[data-rdel]')){if(!arm(b,'Delete?'))return;S.routine.blocks=S.routine.blocks.filter(x=>x.id!==b.dataset.rdel);return saveRoutine()}
   if(b=c('[data-logdel]')){if(!arm(b,'Delete?'))return;try{await walRef(S.wsc).collection('log').doc(b.dataset.logdel).delete()}catch(er){fail(er)}return}
   if(b=c('[data-itemdel]')){if(!arm(b,'Remove?'))return;try{await walRef(S.wsc).collection('items').doc(b.dataset.itemdel).delete()}catch(er){fail(er)}return}

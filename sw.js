@@ -1,6 +1,6 @@
 /* Partners' Calendar — service worker: keeps the app on this device so it opens offline.
    When you change any app file, bump VERSION so phones and computers pick up the update. */
-const VERSION = 'pc-v3';
+const VERSION = 'pc-v4';
 const FB_V = '10.12.2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './firebase-config.js',
   './icon-192.png', './icon-512.png', './maskable-512.png'];
