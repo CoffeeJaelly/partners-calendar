@@ -206,7 +206,7 @@ textarea.in{padding:12px 14px;min-height:80px;resize:vertical}
 @media(max-width:600px){.mc{min-height:80px}.mc .pill{font-size:11px;padding:1px 4px}}
 .list{list-style:none;margin:0;padding:0}
 .list .day{font-size:12px;color:var(--mute);padding:10px 0 4px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
-.it{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 10px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:start;color:inherit}
+.it{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 10px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:start;color:inherit}
 .it .t{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px;padding-top:2px;color:var(--blue2);font-weight:700}
 .it b{font-weight:600;display:block}
 .it small{display:flex;gap:6px;align-items:baseline;color:var(--mute);font-size:12px}
@@ -941,7 +941,7 @@ function renderSide(){
     for(const e of up){if(e.date!==last){last=e.date;h+=`<li class="day">${esc(pYmd(e.date).toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'}))}</li>`}h+=item(e,false)}
     $('#upList').innerHTML=h||'<li class="empty">Nothing scheduled in the next two weeks.</li>'}
   const mine=allEv().filter(e=>e.reminder>0&&canOwn(e.owner)&&evDate(e)>now).sort(byStart).slice(0,6);
-  $('#remList').innerHTML=S.me?(mine.length?mine.map(e=>`<li><button class="it c-${e.owner}" data-id="${esc(e.id)}" data-o="${e.owner}"><span class="t">${esc(new Date(evDate(e)-e.reminder*60000).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span><span><b>${esc(e.title)}</b><small>${esc(remLabel(e.reminder))}</small></span></button></li>`).join(''):'<li class="empty">No reminders set on your or shared events.</li>'):'<li class="empty">Reminders show for the partners only.</li>';
+  $('#remList').innerHTML=S.me?(mine.length?mine.map(e=>`<li><button class="it c-${e.owner}" data-id="${esc(e.id)}" data-o="${e.owner}"><span class="t">${(()=>{const r=new Date(evDate(e)-e.reminder*60000);return esc(r.toLocaleDateString([],{month:'short',day:'numeric'}))+'<br>'+esc(fD(r))})()}</span><span><b>${esc(e.title)}</b><small>${esc(remLabel(e.reminder))}</small></span></button></li>`).join(''):'<li class="empty">No reminders set on your or shared events.</li>'):'<li class="empty">Reminders show for the partners only.</li>';
 }
 function renderSchedule(){renderSchedTop();(S.view==='month'?renderMonth:renderGrid)();renderSide()}
 
